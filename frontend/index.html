@@ -9,6 +9,12 @@
 <body>
   <h1>Meine Notizen</h1>
 
+  <!-- Suchfeld zum Filtern der Notizen -->
+  <input type="text" id="search" placeholder="Notizen durchsuchen..." />
+
+  <!-- Erfolgsmeldung nach dem Speichern -->
+  <div id="feedback" class="feedback hidden"></div>
+
   <!-- Formular zum Erstellen einer neuen Notiz -->
   <form id="note-form">
     <input type="text" id="title" placeholder="Titel" required />
