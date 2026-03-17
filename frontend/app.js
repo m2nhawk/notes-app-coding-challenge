@@ -19,14 +19,41 @@ function renderNotes(notes) {
       <h2>${note.title}</h2>
       <p>${note.content || ''}</p>
       <small>${new Date(note.created_at).toLocaleString('de-DE')}</small>
+      <button class="delete-btn" data-id="${note.id}">Löschen</button>
     `;
+    // Löschen-Button: Klick-Event registrieren
+    el.querySelector('.delete-btn').addEventListener('click', () => deleteNote(note.id));
     list.appendChild(el);
   });
 }
 
-// TODO: Logik zum Anlegen einer neuen Notiz implementieren (POST /api/notes)
+// Neue Notiz anlegen (POST /api/notes)
+async function createNote(title, content) {
+  await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, content })
+  });
+  loadNotes();
+}
 
-// TODO: Logik zum Löschen einer Notiz implementieren (DELETE /api/notes/:id)
+// Notiz löschen (DELETE /api/notes/:id)
+async function deleteNote(id) {
+  await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+  loadNotes();
+}
 
-// Beim Laden der Seite Notizen abrufen
-document.addEventListener('DOMContentLoaded', loadNotes);
+// Formular abschicken
+document.addEventListener('DOMContentLoaded', () => {
+  loadNotes();
+
+  const form = document.getElementById('note-form');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = document.getElementById('title').value.trim();
+    const content = document.getElementById('content').value.trim();
+    if (!title) return;
+    createNote(title, content);
+    form.reset();
+  });
+});

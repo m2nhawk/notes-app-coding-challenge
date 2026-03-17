@@ -9,20 +9,42 @@ const initRouter = (database) => {
   return router;
 };
 
-// GET – Alle Notizen zurückgeben, sortiert nach Erstellungsdatum (neueste zuerst)
+// GET / – Alle Notizen zurückgeben, sortiert nach Erstellungsdatum (neueste zuerst)
 router.get('/', (req, res) => {
   const notes = db.prepare('SELECT * FROM notes ORDER BY created_at DESC').all();
   res.json(notes);
 });
 
-// TODO: POST – Neue Notiz anlegen
-// - Titel und Inhalt aus dem Request-Body lesen (req.body.title, req.body.content)
-// - Notiz in die Datenbank einfügen
-// - Neu erstellte Notiz als JSON zurückgeben (Status 201)
+// POST / – Neue Notiz anlegen
+router.post('/', (req, res) => {
+  const { title, content } = req.body;
 
-// TODO: DELETE /:id – Notiz löschen
-// - ID aus der URL lesen (req.params.id)
-// - Notiz aus der Datenbank löschen
-// - Erfolgsmeldung zurückgeben
+  // Titel ist Pflichtfeld
+  if (!title) {
+    return res.status(400).json({ error: 'Titel ist erforderlich' });
+  }
+
+  // Notiz in die Datenbank einfügen
+  const result = db.prepare('INSERT INTO notes (title, content) VALUES (?, ?)').run(title, content || null);
+
+  // Neu erstellte Notiz aus der DB lesen und zurückgeben
+  const newNote = db.prepare('SELECT * FROM notes WHERE id = ?').get(result.lastInsertRowid);
+  res.status(201).json(newNote);
+});
+
+// DELETE /:id – Notiz löschen
+router.delete('/:id', (req, res) => {
+  const { id } = req.params;
+
+  // Notiz aus der Datenbank löschen
+  const result = db.prepare('DELETE FROM notes WHERE id = ?').run(id);
+
+  // Prüfen ob die Notiz gefunden und gelöscht wurde
+  if (result.changes === 0) {
+    return res.status(404).json({ error: 'Notiz nicht gefunden' });
+  }
+
+  res.json({ message: 'Notiz gelöscht' });
+});
 
 module.exports = initRouter;
