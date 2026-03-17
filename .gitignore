@@ -1,0 +1,11 @@
+# Abhängigkeiten
+node_modules/
+
+# Datenbank
+backend/notes.db
+
+# Betriebssystem
+.DS_Store
+
+# Entwicklungsumgebungen
+.idea
