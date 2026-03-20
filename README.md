@@ -64,3 +64,4 @@ frontend/index.html einfach im Browser öffnen
 - Es ist kein Problem, wenn du nicht alles schaffst - Qualität vor Quantität.
 - Du darfst alles nutzen, was dir helfen kann - wichtig ist aber, dass du verstehst, was du tust und es erklären kannst.
 - Viel Spaß! 🙌
+# notes-app-coding-challenge
